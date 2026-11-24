@@ -1,68 +1,97 @@
 #!/usr/bin/env python3
 """
 Генерация графиков для л/р 1.04 (Маятник Обербека).
-Запуск: python gen_plots_1_04.py
-Результат: assets/graph1.png, assets/graph2.png
+Новые данные: m_к = 47.0 г, m_ш = 220.0 г, g = 9.8 м/с².
+Сохранение в docs/assets/
 """
 import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-os.makedirs('assets', exist_ok=True)
+os.makedirs('docs/assets', exist_ok=True)
 plt.rcParams['font.family'] = 'DejaVu Sans'
 plt.rcParams['font.size'] = 11
 
 # ============================================================
-# ГРАФИК 1: M = f(ε) для 4 положений грузов
+# КОНСТАНТЫ СТЕНДА (НОВЫЕ)
 # ============================================================
-# Данные из Таблицы 2 (ε в рад/с², M в Н·м)
-# Каждая серия — 4 точки (1, 2, 3, 4 шайбы)
-data_M_eps = {
-    'Риска 1 ($R = 0.077$ м)': {
-        'eps': np.array([2.878, 6.196, 9.343, 12.326]),
-        'M':   np.array([0.0596, 0.1076, 0.1549, 0.2016]),
-        'color': 'tab:blue', 'marker': 'o'
-    },
-    'Риска 2 ($R = 0.102$ м)': {
-        'eps': np.array([2.248, 3.604, 5.378, 8.570]),
-        'M':   np.array([0.0597, 0.1083, 0.1564, 0.2034]),
-        'color': 'tab:green', 'marker': 's'
-    },
-    'Риска 3 ($R = 0.127$ м)': {
-        'eps': np.array([1.878, 3.352, 5.057, 6.004]),
-        'M':   np.array([0.0597, 0.1083, 0.1565, 0.2047]),
-        'color': 'tab:orange', 'marker': '^'
-    },
-    'Риска 4 ($R = 0.152$ м)': {
-        'eps': np.array([1.422, 2.213, 3.765, 4.948]),
-        'M':   np.array([0.0598, 0.1086, 0.1570, 0.2052]),
-        'color': 'tab:red', 'marker': 'D'
-    }
+g      = 9.8            # м/с²
+h      = 0.700          # м
+d      = 0.0460         # м — диаметр ступицы
+m_k    = 0.0470         # кг — масса каретки
+m_sh   = 0.2200         # кг — масса одной шайбы
+l1     = 0.0570         # м — расстояние до 1-й риски
+l0     = 0.0250         # м — расстояние между рисками
+b_gr   = 0.0400         # м — высота груза вдоль спицы
+
+# ============================================================
+# РЕЗУЛЬТАТЫ ИЗМЕРЕНИЙ (среднее время падения, с)
+# ============================================================
+t_mean = {
+    1: [4.597, 3.133, 2.550, 2.223],
+    2: [5.203, 4.110, 3.363, 2.667],
+    3: [5.693, 4.260, 3.470, 3.187],
+    4: [6.543, 5.247, 4.020, 3.507],
 }
 
-fig, ax = plt.subplots(figsize=(8, 5.5))
+# ============================================================
+# РАСЧЁТ a, ε, M ПО НОВЫМ ПАРАМЕТРАМ
+# ============================================================
+def compute_a_eps_M(t, N_sh):
+    m_total = m_k + N_sh * m_sh
+    a = 2 * h / t**2
+    eps = 2 * a / d
+    M = (m_total * d / 2) * (g - a)
+    return a, eps, M
 
-for label, d in data_M_eps.items():
-    eps = d['eps']
-    M = d['M']
-    color = d['color']
-    marker = d['marker']
+data = {}
+for risk, times in t_mean.items():
+    a_list, eps_list, M_list = [], [], []
+    for i, t in enumerate(times, start=1):
+        a, eps, M = compute_a_eps_M(t, i)
+        a_list.append(a)
+        eps_list.append(eps)
+        M_list.append(M)
+    data[risk] = {
+        'a':   np.array(a_list),
+        'eps': np.array(eps_list),
+        'M':   np.array(M_list),
+    }
 
-    # Точки
-    ax.scatter(eps, M, color=color, marker=marker, s=45, zorder=3, label=label)
+# ============================================================
+# ГРАФИК 1: M = f(ε) для 4 рисок
+# ============================================================
+colors  = {1: 'tab:blue', 2: 'tab:green', 3: 'tab:orange', 4: 'tab:red'}
+markers = {1: 'o', 2: 's', 3: '^', 4: 'D'}
 
-    # МНК: M = I * eps + M_tr
+R_vals = {risk: l1 + (risk - 1) * l0 + b_gr / 2 for risk in range(1, 5)}
+
+fig, ax = plt.subplots(figsize=(9, 6))
+lines_info = []
+
+for risk in range(1, 5):
+    eps = data[risk]['eps']
+    M   = data[risk]['M']
+    c   = colors[risk]
+    mk  = markers[risk]
+
+    ax.scatter(eps, M, color=c, marker=mk, s=55, zorder=3,
+               label=f'Риска {risk} ($R = {R_vals[risk]:.3f}$ м)')
+
     coeffs = np.polyfit(eps, M, 1)
     I_fit, M_tr_fit = coeffs[0], coeffs[1]
+    lines_info.append((risk, I_fit, M_tr_fit))
 
-    # Линия
     eps_line = np.linspace(0, eps.max() * 1.1, 100)
-    ax.plot(eps_line, I_fit * eps_line + M_tr_fit, color=color, lw=1.2, linestyle='-')
+    ax.plot(eps_line, I_fit * eps_line + M_tr_fit, color=c, lw=1.2)
 
-# Погрешности для первой точки Риски 1
-eps1, M1 = data_M_eps['Риска 1 ($R = 0.077$ м)']['eps'][0], data_M_eps['Риска 1 ($R = 0.077$ м)']['M'][0]
-d_eps1, d_M1 = 0.13, 0.0007
-ax.errorbar(eps1, M1, xerr=d_eps1, yerr=d_M1, fmt='none', ecolor='black', capsize=4, zorder=4)
+# Погрешность для первой точки
+eps1 = data[1]['eps'][0]
+M1   = data[1]['M'][0]
+d_eps1 = 0.13
+d_M1   = 0.0007
+ax.errorbar(eps1, M1, xerr=d_eps1, yerr=d_M1, fmt='none',
+            ecolor='black', capsize=4, zorder=4)
 
 ax.set_xlabel(r'Угловое ускорение $\varepsilon$, рад/с$^2$')
 ax.set_ylabel(r'Момент силы $M$, Н$\cdot$м')
@@ -70,36 +99,39 @@ ax.set_title('Зависимость момента силы натяжения 
 ax.set_xlim(0, 14)
 ax.set_ylim(0, 0.23)
 ax.grid(True, linestyle='--', alpha=0.6)
-ax.legend(loc='upper left', fontsize=9)
+ax.legend(loc='upper left', fontsize=10)
 
 fig.tight_layout()
 fig.savefig('docs/assets/graph1.png', dpi=150)
 plt.close(fig)
 print('Сохранён docs/assets/graph1.png')
 
-# ============================================================
-# ГРАФИК 2: I = f(R²) (теорема Штейнера)
-# ============================================================
-R_sq = np.array([0.00593, 0.01040, 0.01613, 0.02310])  # м²
-I_vals = np.array([0.0151, 0.0223, 0.0348, 0.0406])    # кг·м²
+# Вывод коэффициентов
+print('\nМНК параметры M(ε):')
+for risk, I, M_tr in lines_info:
+    print(f'  Риска {risk}: I = {I:.4f} кг·м², M_тр = {M_tr:+.4f} Н·м')
 
-fig, ax = plt.subplots(figsize=(8, 5.5))
+# ============================================================
+# ГРАФИК 2: I = f(R²) — теорема Штейнера
+# ============================================================
+R_sq = np.array([R_vals[r]**2 for r in range(1, 5)])
+I_vals = np.array([lines_info[r-1][1] for r in range(1, 5)])
 
-# Экспериментальные точки
+fig, ax = plt.subplots(figsize=(9, 6))
+
 ax.scatter(R_sq, I_vals, color='tab:red', s=60, zorder=3,
            label='Экспериментальные значения $I(R^2)$')
 
-# МНК: I = I_0 + b * R^2
 coeffs = np.polyfit(R_sq, I_vals, 1)
 b_fit, I0_fit = coeffs[0], coeffs[1]
+m_gr_exp = b_fit / 4
 
 x_fit = np.linspace(0, R_sq.max() * 1.05, 100)
 y_fit = b_fit * x_fit + I0_fit
 
 ax.plot(x_fit, y_fit, color='tab:red', lw=1.5,
-        label=f'Аппроксимация МНК: $I = {b_fit:.2f} \\cdot 10^{{-2}} R^2 + {I0_fit*1e3:.2f} \\cdot 10^{{-3}}$')
+        label=(f'МНК: $I = {b_fit:.2f}\\,R^2 + {I0_fit*1e3:.1f}\\cdot 10^{{-3}}$'))
 
-# Выносим 10^-2 за скобки по осям для красоты (как в примере)
 ax.ticklabel_format(axis='both', style='sci', scilimits=(-2, -2))
 
 ax.set_xlabel(r'Квадрат расстояния $R^2$, м$^2$')
@@ -113,4 +145,9 @@ ax.legend(loc='upper left', fontsize=10)
 fig.tight_layout()
 fig.savefig('docs/assets/graph2.png', dpi=150)
 plt.close(fig)
-print('Сохранён docs/assets/graph2.png')
+print('\nСохранён docs/assets/graph2.png')
+
+print(f'\nПараметры теоремы Штейнера:')
+print(f'  b (наклон)          = {b_fit:.3f} кг')
+print(f'  I_0 (смещение)      = {I0_fit:.4e} кг·м²')
+print(f'  m_гр = b/4          = {m_gr_exp:.3f} кг')
