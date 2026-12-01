@@ -1,0 +1,4 @@
+web/daos/PointDao.class
+web/servlets/ControllerServlet.class
+web/servlets/AreaCheckServlet.class
+web/models/Point.class
