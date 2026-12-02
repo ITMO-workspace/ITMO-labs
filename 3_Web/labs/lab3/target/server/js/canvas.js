@@ -133,3 +133,21 @@ function drawCanvas(currentR = R) {
 }
 
 drawCanvas();
+
+$canvas.on('click', (e) => {
+    const el = e.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (el.width  / rect.width);
+    const y = (e.clientY - rect.top)  * (el.height / rect.height);
+
+    console.log(`Clicked at: (${x}, ${y})`);
+    drawPoint(x, y);
+})
+
+function drawPoint(x, y) {
+    ctx.beginPath()
+    ctx.arc(x, y, 4, 0, Math.PI*2);
+    ctx.fillStyle = 'red';
+    ctx.fill()
+    ctx.closePath()
+}

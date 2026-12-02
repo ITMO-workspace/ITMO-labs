@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/result_table.css">
     <link rel="stylesheet" href="css/form.css">
     <link rel="stylesheet" href="css/canvas.css">
-    <title>Lab 2</title>
+    <title>Lab 3</title>
 </head>
 <body>
     <div class="warning">
@@ -107,11 +107,8 @@
     </div>
 
 </body>
-<script type="module" src="js/main.js"></script>
-<script type="module" src="js/storage.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="module" src="js/form.js"></script>
 <script type="module" src="js/warning.js"></script>
 <script type="module" src="js/canvas.js"></script>
-
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </html>

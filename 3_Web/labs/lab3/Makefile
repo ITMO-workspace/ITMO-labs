@@ -7,14 +7,12 @@ WAR_NAME     := server.war
 WAR_BUILD    := $(PROJECT_DIR)/target/$(WAR_NAME)
 WAR_DEPLOYED := $(DEPLOYMENTS_DIR)/$(WAR_NAME)
 
-HTTP_PORT      := 24211
-MGMT_PORT      := 24212
-CONTEXT_PATH   := /server
-HELIOS_USER    := s501993
-HELIOS_HOST    := helios.cs.ifmo.ru
-HELIOS_SSH_PORT := 2222
+HTTP_PORT    ?= 8080
+MGMT_PORT    ?= 9990
+BIND_ADDR    ?= 127.0.0.1
+CONTEXT_PATH := /server
 
-.PHONY: all build deploy undeploy run stop redeploy clean test logs ssh-tunnel
+.PHONY: all build deploy undeploy run stop redeploy clean test logs
 
 all: run
 
@@ -28,10 +26,15 @@ deploy: build
 	@echo "Deployed: http://localhost:$(HTTP_PORT)$(CONTEXT_PATH)/"
 
 undeploy:
-	-rm -f $(WAR_DEPLOYED) $(WAR_DEPLOYED).deployed $(WAR_DEPLOYED).failed
+	-rm -rf $(WAR_DEPLOYED) $(WAR_DEPLOYED).deployed $(WAR_DEPLOYED).failed
+	-rm -rf $(WILDFLY_HOME)/standalone/tmp/*
+	@sleep 1
 
 run:
-	$(WILDFLY_HOME)/bin/standalone.sh
+	$(WILDFLY_HOME)/bin/standalone.sh \
+		-b $(BIND_ADDR) \
+		-Djboss.http.port=$(HTTP_PORT) \
+		-Djboss.management.http.port=$(MGMT_PORT)
 
 stop:
 	$(WILDFLY_HOME)/bin/jboss-cli.sh --connect \
@@ -50,7 +53,3 @@ test:
 
 logs:
 	tail -f $(WILDFLY_STANDALONE_DIR)/log/server.log
-
-ssh-tunnel:
-	ssh -p $(HELIOS_SSH_PORT) -L $(HTTP_PORT):127.0.0.1:$(HTTP_PORT) \
-		$(HELIOS_USER)@$(HELIOS_HOST)

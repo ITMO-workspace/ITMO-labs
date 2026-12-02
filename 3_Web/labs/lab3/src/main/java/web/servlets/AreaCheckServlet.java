@@ -4,7 +4,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
-import com.google.gson.Gson;
 import web.daos.PointDao;
 import web.models.Point;
 
@@ -42,16 +41,14 @@ public class AreaCheckServlet extends HttpServlet {
         session.setAttribute("bean", bean);
       }
       bean.addPoint(point);
+      
+      request.setAttribute("x", x);
+      request.setAttribute("y", y);
+      request.setAttribute("r", r);
+      request.setAttribute("result", point.isInArea());
 
-      var gson = new Gson();
-      Map<String, Object> json = new HashMap<>();
-      json.put("x", x);
-      json.put("y", y);
-      json.put("r", r);
-      json.put("result", point.isInArea());
-
-      response.setContentType("application/json");
-      response.getWriter().write(gson.toJson(json));
+      request.getRequestDispatcher("/WEB-INF/jsp/result.jsp").forward(request, response);
+    
     } catch (Exception e) {
       request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
