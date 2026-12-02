@@ -9,7 +9,7 @@ export function closeWarning() {
     $warningBlock.removeClass("show");
 }
 
-export function showInfo(message, title) {
+export function showInfo(title, message) {
     showWarning("info", title, message);
 }
 

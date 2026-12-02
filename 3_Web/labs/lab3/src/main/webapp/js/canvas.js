@@ -1,3 +1,6 @@
+import { showError, showInfo } from "./warning.js";
+import { checkRanges } from "./form.js";
+
 const $canvas = $("#canvas");
 const canvas = $canvas[0];
 const ctx = canvas.getContext('2d');
@@ -140,14 +143,34 @@ $canvas.on('click', (e) => {
     const x = (e.clientX - rect.left) * (el.width  / rect.width);
     const y = (e.clientY - rect.top)  * (el.height / rect.height);
 
+    const r = $("input[name='r']").val();
+
     console.log(`Clicked at: (${x}, ${y})`);
-    drawPoint(x, y);
+    if (r !== undefined && r !== null && r.trim() !== "") {
+        if (checkRanges(x, y, r)) {
+            drawPoint(x, y);
+            makeRequest(x, y, r);
+        }
+    } else {
+        showInfo("Предупреждение", "Значение R должно быть задано.");
+    }
 })
 
 function drawPoint(x, y) {
     ctx.beginPath()
-    ctx.arc(x, y, 4, 0, Math.PI*2);
+    ctx.arc(x, y, 6, 0, Math.PI*2);
     ctx.fillStyle = 'red';
     ctx.fill()
     ctx.closePath()
+}
+
+async function makeRequest(x, y, r) {
+    try {
+        const response = await fetch("/controller", {method: 'POST', body: JSON.stringify({x: x, y: y, r: r})})
+        if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
+        }
+    } catch (error) {
+        showError(error.message);
+    };
 }
