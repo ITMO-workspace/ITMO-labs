@@ -5,6 +5,8 @@ const $canvas = $("#canvas");
 const canvas = $canvas[0];
 const ctx = canvas.getContext('2d');
 
+let allPoints = [];
+
 canvas.width = 600;
 canvas.height = 600;
 
@@ -135,19 +137,20 @@ function drawCanvas(currentR = R) {
     ctx.fillText('0', centerX, centerY + 6);
 }
 
-drawCanvas();
-
 $canvas.on('click', (e) => {
+    if (!isNaN(canvas.dataset.x)) {
+        return;
+    }
+
     const rect = canvas.getBoundingClientRect();
     
     const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
     const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    const rVal = $("input[name='r']").val();
-    const r = parseFloat(rVal.replace(',', '.'));
+    const r = Number($("input[name='r']").val().replace(',', '.'));
 
-    if (!rVal || isNaN(r)) {
-        showInfo("Предупреждение", "Значение R должно быть задано.");
+    if (!r || isNaN(r)) {
+        showInfo("Предупреждение", "R должно быть числом.");
         return;
     }
 
@@ -173,7 +176,7 @@ function transformCanvasToPlane(clickX, clickY, r) {
     return { x: planeX, y: planeY };
 }
 
-function drawPoint(x, y, r, isHit = true) {
+function drawPoint(x, y, r, isHit) {
     const scale = R / r; 
     const pixelX = centerX + x * scale;
     const pixelY = centerY - y * scale; 
@@ -216,12 +219,27 @@ async function makeRequest(x, y, r) {
 
 
 $(document).ready(function () {
-    const x = parseFloat(canvas.dataset.x);
-    const y = parseFloat(canvas.dataset.y);
-    const r = parseFloat(canvas.dataset.r);
-    const result = canvas.dataset.result === "true";
-
-    if (!isNaN(x) && !isNaN(y) && !isNaN(y)) {
-        drawPoint(x, y, r, result);
-    }
+    drawCanvas();
+    drawAllPoints();
 })
+
+function drawAllPoints() {
+    const pointsScript = document.getElementById("session-points");
+
+    if (pointsScript) {
+        try {
+            const rawPoints = JSON.parse(pointsScript.textContent);
+            
+            allPoints = rawPoints.map(p => ({
+                x: p.x,
+                y: p.y,
+                r: p.r,
+                isHit: p.isInArea
+            }));
+        } catch (e) {
+            console.error("Ошибка парсинга точек из JSON", e);
+        }
+    }
+
+    allPoints.forEach(p => drawPoint(p.x, p.y, p.r, p.isHit));
+}

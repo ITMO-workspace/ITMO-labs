@@ -19,3 +19,15 @@
 #result-table td {
     background-color: var(--white-bg-color);
 }
+
+#back {
+    color: black;
+    text-decoration: none;
+    outline: 2px solid gray;
+    padding: 3px;
+    border-radius: 4px;
+}
+#back:hover {
+    color: var(--white-font-color);
+    background-color: var(--gray-bg-color);
+}

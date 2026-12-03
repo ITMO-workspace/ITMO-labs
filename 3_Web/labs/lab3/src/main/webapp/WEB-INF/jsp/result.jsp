@@ -3,12 +3,12 @@
 <%@ page import="web.models.Point" %>
 
 <%
-    Integer x = (Integer) request.getAttribute("x");
-    Double y = (Double) request.getAttribute("y");
-    Double r = (Double) request.getAttribute("r");
-    Boolean result = (Boolean) request.getAttribute("result");
+    PointDao points = (PointDao) request.getSession().getAttribute("bean");
+    String pointsJson = "[]";
+    if (points != null) {
+        pointsJson = new com.google.gson.Gson().toJson(points.getPoints());
+    }
 %>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,12 +35,7 @@
         <p>Бых Даниил Максимович, P3209</p>
     </header>
     <div class="wrapper">
-        <canvas id="canvas"
-            data-x="<%= x %>" 
-            data-y="<%= y %>" 
-            data-r="<%= r %>" 
-            data-result="<%= result %>">
-        </canvas>
+        <canvas id="canvas"></canvas>
 
         <table id="result-table">
             <tr>
@@ -88,10 +83,15 @@
                 </td>
             </tr>
         </table>
-    </div>
 
-    <a href="controller">go back</a>
+        <a href="controller" id="back">go back</a>
+    </div>
 </body>
+
+<script id="session-points" type="application/json">
+    <%= pointsJson %>
+</script>
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="module" src="js/form.js"></script>
 <script type="module" src="js/warning.js"></script>

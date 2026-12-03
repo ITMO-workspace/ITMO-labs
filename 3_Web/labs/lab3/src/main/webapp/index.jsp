@@ -2,6 +2,14 @@
 <%@ page import="web.daos.PointDao" %>
 <%@ page import="web.models.Point" %>
 
+<%
+    PointDao points = (PointDao) request.getSession().getAttribute("bean");
+    String pointsJson = "[]";
+    if (points != null) {
+        pointsJson = new com.google.gson.Gson().toJson(points.getPoints());
+    }
+%>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -107,8 +115,12 @@
     </div>
 
 </body>
+
+<script id="session-points" type="application/json">
+    <%= pointsJson %>
+</script>
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="module" src="js/form.js"></script>
 <script type="module" src="js/warning.js"></script>
 <script type="module" src="js/canvas.js"></script>
-</html>

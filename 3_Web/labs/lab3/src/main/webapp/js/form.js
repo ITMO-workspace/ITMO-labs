@@ -2,18 +2,37 @@ import { showError } from './warning.js';
 
 $("#main-form").on("submit", (e) => {
     const xStr = $("select[name='x']").val();
-    const yStr = $("input[name='y']").val().trim();
-    const rStr = $("input[name='r']").val().trim();
+    const yStr = $("input[name='y']").val();
+    const rStr = $("input[name='r']").val();
 
-    if (checkFormData(xStr, yStr, rStr) === false) {
+    if (!checkFormData(xStr, yStr, rStr)) {
         e.preventDefault();
         return;
     }
 });
 
+function checkFormData(xStr, yStr, rStr) {
+    if (!xStr || !yStr || !rStr) {
+        showError("Пожалуйста, заполните все поля (X, Y, R).");
+        return false;
+    }
+
+    const x = Number(xStr);
+    const y = Number(yStr.replace(',', '.'));
+    const r = Number(rStr.replace(',', '.'));
+
+    if (isNaN(y) || isNaN(r) || isNaN(x)) {
+        showError("Введенные значения должны быть числами.");
+        return false;
+    }
+    if (!checkRanges(x, y, r)) {
+        return false
+    }
+    return true;
+}
+
 export function checkRanges(x, y, r) {
     if (!(Number.isInteger(x) && x >= -4 && x <= 4)) {
-        console.log(x);
         showError("X должен быть целым числом в диапазоне от -4 до 4.");
         return false;
     }
@@ -26,24 +45,4 @@ export function checkRanges(x, y, r) {
         return false;
     }
     return true
-}
-
-function checkFormData(xStr, yStr, rStr) {
-    if (!xStr || !yStr || !rStr) {
-        showError("Пожалуйста, заполните все поля (X, Y, R).");
-        return false;
-    }
-
-    const x = parseInt(xStr);
-    const y = parseFloat(yStr.replace(',', '.'));
-    const r = parseFloat(rStr.replace(',', '.'));
-    
-    if (isNaN(y) || isNaN(r)) {
-        showError("Y и R должны быть числами.");
-        return false;
-    }
-    if (!checkRanges(x, y, r)) {
-        return false
-    }
-    return true;
 }
