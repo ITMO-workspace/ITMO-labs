@@ -49,6 +49,7 @@ public class AreaCheckServlet extends HttpServlet {
       request.getRequestDispatcher("/WEB-INF/jsp/result.jsp").forward(request, response);
     
     } catch (Exception e) {
+      System.err.print(e.getMessage());
       request.getRequestDispatcher("/index.jsp").forward(request, response);
     }
   }

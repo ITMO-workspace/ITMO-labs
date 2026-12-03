@@ -2,6 +2,13 @@
 <%@ page import="web.daos.PointDao" %>
 <%@ page import="web.models.Point" %>
 
+<%
+    Integer x = (Integer) request.getAttribute("x");
+    Double y = (Double) request.getAttribute("y");
+    Double r = (Double) request.getAttribute("r");
+    Boolean result = (Boolean) request.getAttribute("result");
+%>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,7 +35,12 @@
         <p>Бых Даниил Максимович, P3209</p>
     </header>
     <div class="wrapper">
-        <canvas id="canvas"></canvas>
+        <canvas id="canvas"
+            data-x="<%= x %>" 
+            data-y="<%= y %>" 
+            data-r="<%= r %>" 
+            data-result="<%= result %>">
+        </canvas>
 
         <table id="result-table">
             <tr>

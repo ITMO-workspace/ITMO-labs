@@ -155,11 +155,9 @@ $canvas.on('click', (e) => {
     const x = Math.round(plane.x)
     const y = plane.y
 
-    console.log(`Canvas coords: (${canvasX.toFixed(1)}, ${canvasY.toFixed(1)})`);
     console.log(`Plane coords: (${x}, ${y})`);
 
     if (checkRanges(x, y, r)) {
-        drawPoint(plane.x, plane.y);
         makeRequest(x, y, r);
     }
 });
@@ -175,16 +173,19 @@ function transformCanvasToPlane(clickX, clickY, r) {
     return { x: planeX, y: planeY };
 }
 
-function drawPoint(x, y) {
-    const scale = R / 4;
+function drawPoint(x, y, r, isHit = true) {
+    const scale = R / r; 
     const pixelX = centerX + x * scale;
     const pixelY = centerY - y * scale; 
+
     ctx.beginPath();
     ctx.arc(pixelX, pixelY, 5, 0, 2 * Math.PI);
-    ctx.fillStyle = "#09a53d";
+    ctx.fillStyle = isHit ? "#09a53d" : "#a50909";
     ctx.fill();
     ctx.strokeStyle = 'white';
     ctx.stroke();
+    
+    console.log(`drawn: x=${x}, y=${y}, r=${r}, hit=${isHit}`);
 }
 
 async function makeRequest(x, y, r) {
@@ -212,3 +213,15 @@ async function makeRequest(x, y, r) {
         showError(error.message);
     };
 }
+
+
+$(document).ready(function () {
+    const x = parseFloat(canvas.dataset.x);
+    const y = parseFloat(canvas.dataset.y);
+    const r = parseFloat(canvas.dataset.r);
+    const result = canvas.dataset.result === "true";
+
+    if (!isNaN(x) && !isNaN(y) && !isNaN(y)) {
+        drawPoint(x, y, r, result);
+    }
+})
