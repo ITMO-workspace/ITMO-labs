@@ -46,7 +46,6 @@ public class AreaCheckServlet extends HttpServlet {
       request.setAttribute("y", y);
       request.setAttribute("r", r);
       request.setAttribute("result", point.isInArea());
-
       request.getRequestDispatcher("/WEB-INF/jsp/result.jsp").forward(request, response);
     
     } catch (Exception e) {

@@ -1,11 +1,11 @@
 import { showError } from './warning.js';
 
 $("#main-form").on("submit", (e) => {
-    const x = $("select[name='x']").val();
+    const xStr = $("select[name='x']").val();
     const yStr = $("input[name='y']").val().trim();
     const rStr = $("input[name='r']").val().trim();
 
-    if (checkFormData(x, yStr, rStr) === false) {
+    if (checkFormData(xStr, yStr, rStr) === false) {
         e.preventDefault();
         return;
     }
@@ -13,6 +13,7 @@ $("#main-form").on("submit", (e) => {
 
 export function checkRanges(x, y, r) {
     if (!(Number.isInteger(x) && x >= -4 && x <= 4)) {
+        console.log(x);
         showError("X должен быть целым числом в диапазоне от -4 до 4.");
         return false;
     }
@@ -27,12 +28,13 @@ export function checkRanges(x, y, r) {
     return true
 }
 
-function checkFormData(x, yStr, rStr) {
-    if (!x || !yStr || !rStr) {
+function checkFormData(xStr, yStr, rStr) {
+    if (!xStr || !yStr || !rStr) {
         showError("Пожалуйста, заполните все поля (X, Y, R).");
         return false;
     }
 
+    const x = parseInt(xStr);
     const y = parseFloat(yStr.replace(',', '.'));
     const r = parseFloat(rStr.replace(',', '.'));
     

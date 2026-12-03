@@ -138,38 +138,76 @@ function drawCanvas(currentR = R) {
 drawCanvas();
 
 $canvas.on('click', (e) => {
-    const el = e.currentTarget;
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (el.width  / rect.width);
-    const y = (e.clientY - rect.top)  * (el.height / rect.height);
+    
+    const canvasX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const canvasY = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    const r = $("input[name='r']").val();
+    const rVal = $("input[name='r']").val();
+    const r = parseFloat(rVal.replace(',', '.'));
 
-    console.log(`Clicked at: (${x}, ${y})`);
-    if (r !== undefined && r !== null && r.trim() !== "") {
-        if (checkRanges(x, y, r)) {
-            drawPoint(x, y);
-            makeRequest(x, y, r);
-        }
-    } else {
+    if (!rVal || isNaN(r)) {
         showInfo("Предупреждение", "Значение R должно быть задано.");
+        return;
     }
-})
+
+    const plane = transformCanvasToPlane(canvasX, canvasY, r);
+    const x = Math.round(plane.x)
+    const y = plane.y
+
+    console.log(`Canvas coords: (${canvasX.toFixed(1)}, ${canvasY.toFixed(1)})`);
+    console.log(`Plane coords: (${x}, ${y})`);
+
+    if (checkRanges(x, y, r)) {
+        drawPoint(plane.x, plane.y);
+        makeRequest(x, y, r);
+    }
+});
+
+function transformCanvasToPlane(clickX, clickY, r) {
+    const dx = clickX - centerX;
+    const dy = clickY - centerY;
+    const scale = R / r; 
+    
+    const planeX = dx / scale;
+    const planeY = -dy / scale; 
+    
+    return { x: planeX, y: planeY };
+}
 
 function drawPoint(x, y) {
-    ctx.beginPath()
-    ctx.arc(x, y, 6, 0, Math.PI*2);
-    ctx.fillStyle = 'red';
-    ctx.fill()
-    ctx.closePath()
+    const scale = R / 4;
+    const pixelX = centerX + x * scale;
+    const pixelY = centerY - y * scale; 
+    ctx.beginPath();
+    ctx.arc(pixelX, pixelY, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = "#09a53d";
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.stroke();
 }
 
 async function makeRequest(x, y, r) {
     try {
-        const response = await fetch("/controller", {method: 'POST', body: JSON.stringify({x: x, y: y, r: r})})
-        if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
-        }
+        const form = $('<form>', {
+            action: "controller",
+            method: "POST"
+        })
+        
+        const args = { 
+            x: x, 
+            y: y, 
+            r: r
+        };
+
+        Object.entries(args).forEach(([key, value]) => {
+            $('<input>').attr({
+                type: "hidden",
+                name: key,
+                value: value
+            }).appendTo(form);
+        })
+        form.appendTo('body').submit();
     } catch (error) {
         showError(error.message);
     };
