@@ -10,7 +10,7 @@
 set -u
 cd "$(dirname "$0")"
 
-SRC=src
+SRC=../src
 ALL_ISAS="acc32 f32a m68k risc-iv"
 ISAS="${*:-$ALL_ISAS}"
 
