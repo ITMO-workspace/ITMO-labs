@@ -8,8 +8,7 @@ import web.daos.PointDao;
 import web.models.Point;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
+
 
 @WebServlet("/checkArea")
 public class AreaCheckServlet extends HttpServlet {
@@ -30,8 +29,8 @@ public class AreaCheckServlet extends HttpServlet {
 
     try {
       Integer x = Integer.parseInt(request.getParameter("x"));
-      Double y = Double.parseDouble(request.getParameter("y"));
-      Double r = Double.parseDouble(request.getParameter("r"));
+      Double y = Double.parseDouble(request.getParameter("y").replace(',', '.'));
+      Double r = Double.parseDouble(request.getParameter("r").replace(',', '.'));
       Point point = new Point(x, y, r);
 
       HttpSession session = request.getSession();

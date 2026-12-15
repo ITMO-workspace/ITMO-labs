@@ -17,19 +17,15 @@ public class Point {
   }
 
   private boolean isInside(double x, double y, double r) {
-    // Bottom-left quadrant
     if (x <= 0 && y <= 0) {
       return (x * x + y * y) <= (r * r);
     }
-    // Top-left quadrant
     if (x <= 0 && y >= 0) {
       return (x >= -r / 2) && (y <= r);
     }
-    // Bottom-right quadrant
     if (x >= 0 && y <= 0) {
-      return (x <= -r / 2) && (y >= -r) && (y >= 2 * x - r);
+      return (x <= r / 2) && (y >= -r) && (y >= 2 * x - r);
     }
-    // Top-right quadrant
     return false;
   }
 
