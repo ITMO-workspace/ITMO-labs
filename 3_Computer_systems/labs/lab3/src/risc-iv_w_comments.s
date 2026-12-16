@@ -1,88 +1,76 @@
-    .data
+.data                                    ; секция данных (размещается с адреса 0x00, т.к. .org не задан)
 
-input_addr:      .word  0x80               ; Input address where the number 'n' is stored
-output_addr:     .word  0x84               ; Output address where the result should be stored
+input_addr:      .word  0x80                 ; ячейка по адресу 0x00 хранит число 0x80 - адрес порта ввода
+output_addr:     .word  0x84                 ; ячейка по адресу 0x04 хранит число 0x84 - адрес порта вывода
 
-    .text
-    .org     0x90
+    .text                                    ; секция кода
+    .org     0x90                            ; код начинается с 0x90, т.к. 0x80..0x87 заняты портами ввода-вывода
 
-; Idea: 1 + 3 + 5 + ... + (2k - 1) = k^2, where k = number of odd numbers in 1..n = (n + 1) / 2
-;
-; Calling convention: argument and result in a0, return address in ra,
-; every procedure that calls another one saves ra on the stack.
-;
-; Call tree:
-;   _start
-;   `-- sum_odd_n
-;       |-- sum_odd_n_count
-;       `-- sum_odd_n_square
-;           `-- sum_odd_n_overflow
+; Идея: 1 + 3 + 5 + ... + (2k - 1) = k^2, где k = количество нечётных чисел в диапазоне 1..n = (n + 1) / 2
+; Соглашение о вызовах: аргумент и результат в a0, адрес возврата в ra,
+; процедура, которая вызывает другую процедуру, сохраняет ra на стеке.
 
-_start:
-    lui      t0, %hi(input_addr)
-    addi     t0, t0, %lo(input_addr)
-    lw       t0, 0(t0)                       ; t0 <- 0x80
-    lw       a0, 0(t0)                       ; a0 <- n
+_start:                                      ; точка входа в программу
+    lui      t0, %hi(input_addr)             ; t0 <- старшие 20 бит адреса переменной input_addr (это 0x00000000)
+    addi     t0, t0, %lo(input_addr)         ; t0 <- t0 + младшие 12 бит: теперь t0 = адрес переменной input_addr (0x00)
+    lw       t0, 0(t0)                       ; t0 <- mem[0x00] = 0x80, то есть адрес порта ввода
+    lw       a0, 0(t0)                       ; a0 <- mem[0x80]: чтение порта ввода, a0 = n (из входа берётся следующее число)
 
-    lui      sp, %hi(0x800)                  ; set up the stack pointer
-    addi     sp, sp, %lo(0x800)
+    lui      sp, %hi(0x800)                  ; sp <- 0x1000: %hi округляет вверх на 0x800, чтобы скомпенсировать знак %lo
+    addi     sp, sp, %lo(0x800)              ; sp <- 0x1000 + (-2048) = 0x800: вершина стека (стек растёт вниз)
 
-    jal      ra, sum_odd_n                   ; a0 <- sum_odd_n(a0)
+    jal      ra, sum_odd_n                   ; ra <- адрес следующей команды, переход в sum_odd_n; результат вернётся в a0
 
-    lui      t0, %hi(output_addr)
-    addi     t0, t0, %lo(output_addr)
-    lw       t0, 0(t0)                       ; t0 <- 0x84
-    sw       a0, 0(t0)                       ; output <- result
+    lui      t0, %hi(output_addr)            ; t0 <- старшие 20 бит адреса переменной output_addr (это 0)
+    addi     t0, t0, %lo(output_addr)        ; t0 <- адрес переменной output_addr (0x04)
+    lw       t0, 0(t0)                       ; t0 <- mem[0x04] = 0x84, то есть адрес порта вывода
+    sw       a0, 0(t0)                       ; mem[0x84] <- a0: запись результата в порт вывода
 
-    halt
+    halt                                     ; остановка машины
 
-; a0 = n -> a0 = sum of odd numbers in 1..n, -1 if n <= 0, 0xCCCCCCCC on overflow
-sum_odd_n:
-    addi     sp, sp, -4                      ; prologue
-    sw       ra, 0(sp)
+sum_odd_n:                                   ; вход: a0 = n; выход: a0 = сумма нечётных чисел 1..n, -1 если n <= 0
+    addi     sp, sp, -4                      ; пролог: выделить на стеке одно слово (стек растёт вниз)
+    sw       ra, 0(sp)                       ; сохранить ra на стеке, т.к. ниже jal его перезапишет
 
-    slti     t0, a0, 1                       ; t0 <- (n < 1)
-    bnez     t0, sum_odd_n_not_in_domain
+    slti     t0, a0, 1                       ; t0 <- 1, если n < 1 (то есть n <= 0), иначе 0
+    bnez     t0, sum_odd_n_not_in_domain     ; если t0 != 0 (n вне области определения), перейти к возврату -1
 
-    jal      ra, sum_odd_n_count             ; a0 <- k
-    jal      ra, sum_odd_n_square            ; a0 <- k * k
-    j        sum_odd_n_return
+    jal      ra, sum_odd_n_count             ; a0 <- k, количество нечётных чисел в 1..n
+    jal      ra, sum_odd_n_square            ; a0 <- k * k (или 0xCCCCCCCC при переполнении)
+    j        sum_odd_n_return                ; результат готов, перейти к эпилогу, минуя ветку ошибки
 
-sum_odd_n_not_in_domain:
-    addi     a0, zero, -1
+sum_odd_n_not_in_domain:                     ; ветка: n <= 0
+    addi     a0, zero, -1                    ; a0 <- 0 + (-1) = -1: признак ошибки входных данных
 
-sum_odd_n_return:
-    lw       ra, 0(sp)                       ; epilogue
-    addi     sp, sp, 4
-    jalr     zero, ra, 0
+sum_odd_n_return:                            ; общий эпилог процедуры
+    lw       ra, 0(sp)                       ; восстановить ra со стека
+    addi     sp, sp, 4                       ; освободить слово на стеке
+    jalr     zero, ra, 0                     ; pc <- ra + 0 (возврат к вызывающему); адрес возврата в zero не сохраняется
 
-; a0 = n -> a0 = how many odd numbers are in 1..n
-sum_odd_n_count:
-    addi     a0, a0, 1                       ; logical shift, so n = 0x7FFFFFFF is fine
-    srli     a0, a0, 1
-    jalr     zero, ra, 0
+sum_odd_n_count:                             ; вход: a0 = n; выход: a0 = (n + 1) / 2; листовая процедура, ra не сохраняем
+    addi     a0, a0, 1                       ; a0 <- n + 1
+    srli     a0, a0, 1                       ; a0 <- a0 >> 1 (логический сдвиг, поэтому n = 0x7FFFFFFF тоже работает)
+    jalr     zero, ra, 0                     ; возврат к вызывающему
 
-; a0 = k -> a0 = k * k, or 0xCCCCCCCC if it does not fit into int32
-sum_odd_n_square:
-    addi     sp, sp, -4                      ; prologue
-    sw       ra, 0(sp)
+sum_odd_n_square:                            ; вход: a0 = k; выход: a0 = k * k или 0xCCCCCCCC, если не помещается в int32
+    addi     sp, sp, -4                      ; пролог: выделить слово на стеке
+    sw       ra, 0(sp)                       ; сохранить ra, т.к. ниже возможен jal в sum_odd_n_overflow
 
-    mulh     t0, a0, a0                      ; t0 <- high 32 bits of k * k
-    mul      a0, a0, a0                      ; a0 <- low 32 bits of k * k
-    bnez     t0, sum_odd_n_square_overflow   ; does not fit into 32 bits
-    blt      a0, zero, sum_odd_n_square_overflow ; bit 31 is set: over INT32_MAX
-    j        sum_odd_n_square_return
+    mulh     t0, a0, a0                      ; t0 <- старшие 32 бита произведения k * k
+    mul      a0, a0, a0                      ; a0 <- младшие 32 бита произведения k * k
+    bnez     t0, sum_odd_n_square_overflow   ; старшая часть не нулевая: результат не помещается в 32 бита
+    blt      a0, zero, sum_odd_n_square_overflow ; бит 31 установлен: число отрицательное, то есть больше INT32_MAX
+    j        sum_odd_n_square_return         ; переполнения нет, перейти к эпилогу
 
-sum_odd_n_square_overflow:
-    jal      ra, sum_odd_n_overflow          ; a0 <- 0xCCCCCCCC
+sum_odd_n_square_overflow:                   ; ветка: результат не помещается
+    jal      ra, sum_odd_n_overflow          ; a0 <- 0xCCCCCCCC; ra теперь указывает на sum_odd_n_square_return
 
-sum_odd_n_square_return:
-    lw       ra, 0(sp)                       ; epilogue
-    addi     sp, sp, 4
-    jalr     zero, ra, 0
+sum_odd_n_square_return:                     ; эпилог процедуры sum_odd_n_square
+    lw       ra, 0(sp)                       ; восстановить настоящий ra вызывающего со стека
+    addi     sp, sp, 4                       ; освободить слово на стеке
+    jalr     zero, ra, 0                     ; возврат к вызывающему (в sum_odd_n)
 
-; -> a0 = 0xCCCCCCCC
-sum_odd_n_overflow:
-    lui      a0, %hi(0xCCCCCCCC)
-    addi     a0, a0, %lo(0xCCCCCCCC)
-    jalr     zero, ra, 0
+sum_odd_n_overflow:                          ; выход: a0 = 0xCCCCCCCC, значение-признак переполнения
+    lui      a0, %hi(0xCCCCCCCC)             ; a0 <- старшие 20 бит константы (с поправкой на знак %lo)
+    addi     a0, a0, %lo(0xCCCCCCCC)         ; a0 <- a0 + младшие 12 бит: теперь a0 = 0xCCCCCCCC
+    jalr     zero, ra, 0                     ; возврат к вызывающему
