@@ -1,0 +1,23 @@
+name: "sum_and_sum_squares(4, -2, 5, 0, -3) == [0, 38]"
+limit: 2000
+memory_size: 0x1000
+memory_mapped_io:
+  0x80: [4, -2, 5, 0, -3]
+  0x84: []
+reports:
+  - name: Step-by-step
+    slice: all
+    view: |
+      {pc}: {instruction:next}  n={a0:dec} x={a1:dec} sum={a2:dec} sq_sum={a3:dec} flags={a6:hex} high={a7:hex}
+  - name: Check results
+    slice: last
+    view: |
+      numio[0x80]: {io:0x80:dec}
+      numio[0x84]: {io:0x84:dec}
+    assert: |
+      numio[0x80]: [] >>> []
+      numio[0x84]: [] >>> [0,38]
+  - name: Parallelism
+    slice: last
+    view: |
+      {isa-specific}
