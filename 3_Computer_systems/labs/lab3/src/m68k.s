@@ -1,4 +1,4 @@
-.data
+    .data
 
 pattern_buf:     .byte  '________________________________'
 text_buf:        .byte  '________________________________'
@@ -52,7 +52,7 @@ read_line:
 
 read_line_loop:
     move.l   (A5), D1
-    cmp.l    '\n', D1
+    cmp.l    '\n' , D1
     beq      read_line_done
     cmp.l    D2, D3
     beq      read_line_overflow
@@ -61,7 +61,7 @@ read_line_loop:
     jmp      read_line_loop
 
 read_line_done:
-    move.b   '\0', 0(A2,D3)
+    move.b   '\0' , 0(A2,D3)
     move.l   1, D0
     jmp      read_line_return
 
@@ -79,16 +79,16 @@ glob_match:
 
     movea.l  D0, A0
     move.b   (A0), D2
-    cmp.b    '\0', D2
+    cmp.b    '\0' , D2
     beq      glob_match_pattern_end
-    cmp.b    '*', D2
+    cmp.b    '*' , D2
     beq      glob_match_star
 
     movea.l  D1, A1
     move.b   (A1), D3
-    cmp.b    '\0', D3
+    cmp.b    '\0' , D3
     beq      glob_match_fail
-    cmp.b    '?', D2
+    cmp.b    '?' , D2
     beq      glob_match_next
     cmp.b    D3, D2
     bne      glob_match_fail
@@ -112,7 +112,7 @@ glob_match_star:
     move.l   -8(A6), D1
     movea.l  D1, A1
     move.b   (A1), D3
-    cmp.b    '\0', D3
+    cmp.b    '\0' , D3
     beq      glob_match_fail
     add.l    1, D1
     move.l   -4(A6), D0
@@ -122,7 +122,7 @@ glob_match_star:
 glob_match_pattern_end:
     movea.l  D1, A1
     move.b   (A1), D3
-    cmp.b    '\0', D3
+    cmp.b    '\0' , D3
     bne      glob_match_fail
 
     move.l   1, D0
