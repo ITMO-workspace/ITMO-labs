@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка точки</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <meta name="description" content="">
+
+  <meta property="og:title" content="">
+  <meta property="og:type" content="">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta property="og:image:alt" content="">
+
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+
+</head>
+
+<body>
+
+<header th:fragment="header">
+  <nav>
+    <a th:unless="${onStats}" th:href="@{/statistics}" title="Статистика и очистка истории">Статистика</a>
+    <a th:if="${onStats}" th:href="@{/}">К графику</a>
+  </nav>
+  <p id="FIO"> <a class="yel_text" href="https://isu.ifmo.ru/pls/apex/f?p=2437:7:104703426743199:::::" target="_blank">ФИО: Халкечев Дмитрий Артурович</a></p>
+  <p class="yel_text">Группа: P3209</p>
+  <p>Вариант: 320962</p>
+  <div id="clock"></div>
+</header>
+
+
+
+
+<div class="canvas">
+  <canvas id="myCanvas" width="300" height="300"></canvas>
+</div>
+
+<form id="pointForm" method="get" th:action="@{/check}">
+  <div>
+    <label for="x">X:</label>
+    <input id="x" name="x" type="text" placeholder="(-5 ... 3)" required>
+  </div>
+  <div class="y">
+    <span id="y-label">Y:</span>
+    <input id="y" name="y" type="hidden">
+    <span id="y-buttons" role="group" aria-labelledby="y-label"></span>
+  </div>
+  <div id="r">R:
+    <input type="checkbox" id="r1" name="r" value="1"><label for="r1">1</label>
+    <input type="checkbox" id="r15" name="r" value="1.5"><label for="r15">1.5</label>
+    <input type="checkbox" id="r2" name="r" value="2"><label for="r2">2</label>
+    <input type="checkbox" id="r25" name="r" value="2.5"><label for="r25">2.5</label>
+    <input type="checkbox" id="r3" name="r" value="3"><label for="r3">3</label>
+  </div>
+  <div>
+    <input id="send" type="submit" value="Проверить">
+    <span id="error" role="alert" th:text="${error}"></span>
+    <span id="status"></span>
+  </div>
+</form>
+
+
+<div class="table" id="table_">
+  <table id="tableShot">
+    <tbody id="tbodyShot">
+    <tr>
+      <th colspan="6">История проверок</th>
+    </tr>
+    <tr style="text-align: center">
+      <td>№</td>
+    <td> X</td>
+    <td>Y</td>
+    <td>R</td>
+      <td>Дата и время</td>
+      <td>Результат</td>
+    </tr>
+      <tr th:each="point, row : ${results}" th:classappend="${row.last} ? 'latest'">
+        <td th:text="${row.count}"></td>
+        <td th:text="${point.x}"></td>
+        <td th:text="${point.y}"></td>
+        <td th:text="${point.r}"></td>
+        <td th:text="${point.time}"></td>
+        <td th:text="${point.hit ? 'Попал' : 'Не попал'}"></td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+
+
+<script th:inline="javascript">
+  const points = [[${results}]];
+</script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

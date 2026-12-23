@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Статистика проверок</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{index :: header(onStats=true)}"></header>
+<main class="statistics">
+  <h1>Статистика проверок</h1>
+  <dl>
+    <dt>Всего точек</dt>
+    <dd th:text="${total}"></dd>
+    <dt>Попадания</dt>
+    <dd th:text="${hits}"></dd>
+    <dt>Промахи</dt>
+    <dd th:text="${misses}"></dd>
+    <dt>Последняя очистка</dt>
+    <dd th:text="${lastClearedAt ?: 'Ещё не проводилась'}"></dd>
+  </dl>
+  <button type="button" id="button_clear" onclick="document.getElementById('confirmation').showModal()">
+    Очистить историю
+  </button>
+  <dialog id="confirmation" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Удалить все точки?</h2>
+    <p>История очистится для всех пользователей и всех радиусов.</p>
+    <form method="post" th:action="@{/clear}">
+      <button type="button" autofocus onclick="this.closest('dialog').close()">Отмена</button>
+      <button type="submit">Удалить все точки</button>
+    </form>
+  </dialog>
+</main>
+</body>
+</html>
