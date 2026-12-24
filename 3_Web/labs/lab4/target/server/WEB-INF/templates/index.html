@@ -23,9 +23,12 @@
     <header>
       <p>Веб-программирование, Лабораторная работа №3, Вариант 320996</p>
       <p>Бых Даниил Максимович, P3209</p>
+      <nav>
+        <a th:href="@{/statistics}">Статистика</a>
+      </nav>
     </header>
     <div class="wrapper">
-      <canvas id="canvas" th:attr="data_points=${result}"></canvas>
+      <canvas id="canvas"></canvas>
       <form method="GET" id="main-form" th:action="@{/check}">
           <div class="input-holder" id="x-input-holder">
               <p>Выберите X из списка:</p>
