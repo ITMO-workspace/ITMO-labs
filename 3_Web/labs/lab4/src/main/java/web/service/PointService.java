@@ -17,7 +17,7 @@ public class PointService {
         this.historyService = historyService;
     }
 
-    public boolean inArea(double x, double y, double r) {
+    private boolean inArea(double x, double y, double r) {
         // Bottom-left
         if (x <= 0 && y <= 0) {
             return (x * x + y * y) <= (r * r);
@@ -34,17 +34,25 @@ public class PointService {
         return false;
     }
 
-    public List<Point> getResults() {
+    public synchronized List<Point> getResults() {
         return historyService.getHistory();
     }
 
-    public synchronized void check(double x, double y, double r) throws InvalidEntryException {
-        boolean result = inArea(x, y, r);
-        if (result) {
-            throw new InvalidEntryException(String.format("x=%d, y=%d, r=%d", x, y, r));
+    public synchronized void check(String xStr, String yStr, String rStr) throws InvalidEntryException {
+        try {
+            Double x = Double.parseDouble(xStr.replace(',', '.'));
+            Double y = Double.parseDouble(yStr.replace(',', '.'));
+            Double r = Double.parseDouble(rStr.replace(',', '.'));
+
+            System.out.println(String.format("pending: x=%f, y=%f, r=%f", x, y, r));
+
+            boolean result = inArea(x, y, r);
+            String currentTime = LocalDateTime.now().format(DateFormats.DATE_TIME);
+            historyService.addToHistory(new Point(x, y, r, result, currentTime));   
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+            throw new InvalidEntryException(String.format("x=%f, y=%f, r=%f", xStr, yStr, rStr));
         }
-        String currentTime = LocalDateTime.now().format(DateFormats.DATE_TIME);
-        historyService.addToHistory(new Point(x, y, r, result, currentTime));
     }
 
     public synchronized void clear() {

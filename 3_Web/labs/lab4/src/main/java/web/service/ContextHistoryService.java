@@ -19,30 +19,33 @@ public class ContextHistoryService extends HistoryService implements ServletCont
     private final String lastClearedAttrName = "lastClearedAt";
 
     @Override
-    public void setServletContext(ServletContext servletContext) {
+    public synchronized void setServletContext(ServletContext servletContext) {
         this.context = servletContext;
     }
 
     @Override
-    public List<Point> getHistory() {
+    public synchronized List<Point> getHistory() {
+        return List.copyOf(getHistoryObj());
+    }
+
+    private synchronized List<Point> getHistoryObj() {
         List<Point> entries = (List<Point>) context.getAttribute(entriesAttrName);
         if (entries == null) {
             entries = new ArrayList<Point>();
             context.setAttribute(entriesAttrName, entries);
         }
-        return List.copyOf(entries);
+        return entries;
     }
 
     @Override
-    public void clearHistory() {
+    public synchronized void clearHistory() {
         context.removeAttribute(entriesAttrName);
         context.setAttribute(lastClearedAttrName, LocalDateTime.now());
     }
 
     @Override
     public synchronized void addToHistory(Point entry) {
-        List<Point> entries = (List<Point>) context.getAttribute(entriesAttrName);
-        entries.add(entry);
+        getHistoryObj().add(entry);
     }
 
     @Override

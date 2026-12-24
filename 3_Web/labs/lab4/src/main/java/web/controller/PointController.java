@@ -25,9 +25,9 @@ public class PointController {
     }
 
     @GetMapping("/check")
-    public String check(@RequestParam("x") double x,
-                        @RequestParam("y") double y,
-                        @RequestParam("r") double r,
+    public String check(@RequestParam("x") String x,
+                        @RequestParam("y") String y,
+                        @RequestParam("r") String r,
                         Model model, 
                         HttpServletResponse response) {
         try {
