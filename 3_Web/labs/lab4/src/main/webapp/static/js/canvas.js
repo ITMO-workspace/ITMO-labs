@@ -224,22 +224,12 @@ $(document).ready(function () {
 })
 
 function drawAllPoints() {
-    const pointsScript = document.getElementById("session-points");
-
-    if (pointsScript) {
+    if ($canvas) {
         try {
-            const rawPoints = JSON.parse(pointsScript.textContent);
-            
-            allPoints = rawPoints.map(p => ({
-                x: p.x,
-                y: p.y,
-                r: p.r,
-                isHit: p.isInArea
-            }));
+            const rawPoints = window.points ?? [];
+            rawPoints.forEach(p => drawPoint(p.x, p.y, p.r, p.inArea));
         } catch (e) {
             console.error("Ошибка парсинга точек из JSON", e);
         }
     }
-
-    allPoints.forEach(p => drawPoint(p.x, p.y, p.r, p.isHit));
 }
