@@ -1,8 +1,8 @@
 web/service/util/DateFormats.class
 web/service/HistoryService.class
-web/WebAppInitializer.class
 web/exceptions/InvalidEntryException.class
 web/config/WebConfig.class
+web/MyWebAppInitializer.class
 web/service/models/PointRepository.class
 web/service/models/Point.class
 web/service/ContextHistoryService.class

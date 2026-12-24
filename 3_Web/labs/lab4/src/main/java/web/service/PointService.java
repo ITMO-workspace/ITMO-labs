@@ -11,7 +11,11 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PointService {
-    private final HistoryService historyService = new ContextHistoryService();
+    private final HistoryService historyService;
+
+    public PointService(HistoryService historyService) {
+        this.historyService = historyService;
+    }
 
     public boolean inArea(double x, double y, double r) {
         // Bottom-left

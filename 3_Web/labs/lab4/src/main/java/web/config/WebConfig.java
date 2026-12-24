@@ -13,7 +13,7 @@ import org.thymeleaf.templatemode.TemplateMode;
 
 
 @Configuration
-@ComponentScan(basePackages = "web.config")
+@ComponentScan(basePackages = "web")
 public class WebConfig extends DelegatingWebMvcConfiguration {
     @Bean
     public SpringResourceTemplateResolver templateResolver() {
@@ -41,7 +41,7 @@ public class WebConfig extends DelegatingWebMvcConfiguration {
     }
 
     @Override
-    protected void addResourceHandlers(ResourceHandlerRegistry registry) {
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/static/**").addResourceLocations("/static/");
     }
 }

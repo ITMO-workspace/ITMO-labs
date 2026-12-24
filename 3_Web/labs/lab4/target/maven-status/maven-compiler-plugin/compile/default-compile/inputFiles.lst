@@ -1,4 +1,4 @@
-/home/danb/Code/ITMO-labs/3_Web/labs/lab4/src/main/java/web/WebAppInitializer.java
+/home/danb/Code/ITMO-labs/3_Web/labs/lab4/src/main/java/web/MyWebAppInitializer.java
 /home/danb/Code/ITMO-labs/3_Web/labs/lab4/src/main/java/web/config/WebConfig.java
 /home/danb/Code/ITMO-labs/3_Web/labs/lab4/src/main/java/web/controller/PointController.java
 /home/danb/Code/ITMO-labs/3_Web/labs/lab4/src/main/java/web/exceptions/InvalidEntryException.java

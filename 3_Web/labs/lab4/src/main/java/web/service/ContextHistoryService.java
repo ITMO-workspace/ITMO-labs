@@ -16,7 +16,7 @@ import web.service.models.Point;
 public class ContextHistoryService extends HistoryService implements ServletContextAware {
     private ServletContext context;
     private final String entriesAttrName = "entries";
-    private final String lastClearedAttrName = "entries";
+    private final String lastClearedAttrName = "lastClearedAt";
 
     @Override
     public void setServletContext(ServletContext servletContext) {
@@ -41,7 +41,8 @@ public class ContextHistoryService extends HistoryService implements ServletCont
 
     @Override
     public synchronized void addToHistory(Point entry) {
-        getHistory().add(entry);
+        List<Point> entries = (List<Point>) context.getAttribute(entriesAttrName);
+        entries.add(entry);
     }
 
     @Override
