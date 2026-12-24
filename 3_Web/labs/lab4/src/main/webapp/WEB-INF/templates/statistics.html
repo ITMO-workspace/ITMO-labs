@@ -6,10 +6,7 @@
   <link rel="stylesheet" th:href="@{/static/css/common.css}">
   <link rel="stylesheet" th:href="@{/static/css/main.css}">
   <link rel="stylesheet" th:href="@{/static/css/header.css}">
-  <link rel="stylesheet" th:href="@{/static/css/warning.css}">
-  <link rel="stylesheet" th:href="@{/static/css/result_table.css}">
-  <link rel="stylesheet" th:href="@{/static/css/form.css}">
-  <link rel="stylesheet" th:href="@{/static/css/canvas.css}">
+  <link rel="stylesheet" th:href="@{/static/css/statistics.css}">
   <title>Lab 4</title>
 </head>
 
@@ -18,29 +15,24 @@
     <p>Веб-программирование, Лабораторная работа №3, Вариант 320996</p>
     <p>Бых Даниил Максимович, P3209</p>
     <nav>
-      <a th:href="@{/}">Домашняя страница</a>
+      <a th:href="@{/}">> Домашняя страница</a>
     </nav>
   </header>
 
   <div class="wrapper">
     <div class="stats">
       <h1>Статистика проверок</h1>
-      <dl>
-        <dt>Всего точек</dt>
-        <dd th:text="${total}"></dd>
-        <dt>Попадания</dt>
-        <dd th:text="${hits}"></dd>
-        <dt>Промахи</dt>
-        <dd th:text="${misses}"></dd>
-        <dt>Время последней очистки</dt>
-        <dd th:text="${lastClearedAt ?: 'Ещё не проводилась'}"></dd>
-      </dl>
+      <p>Всего точек: <span th:text="${total}"></span></p>
+      <p>Попадания: <span th:text="${hits}"></span></p>
+      <p>Промахи: <span th:text="${misses}"></span></p>
+      <p>Время последней очистки: <span th:text="${lastClearedAt ?: 'Ещё не проводилась'}"></span></p>
+
       <button type="button" id="button_clear" onclick="document.getElementById('confirmation').showModal()">
         Очистить историю
       </button>
-      <dialog id="confirmation" aria-labelledby="confirm-title">
-        <h2 id="confirm-title">Очистить историю?</h2>
-        <form method="POST" th:action="@{/clear}">
+      <dialog id="confirmation">
+        <h2>Очистить историю?</h2>
+        <form id="conf-form" method="POST" th:action="@{/clear}">
           <button type="button" autofocus onclick="this.closest('dialog').close()">Отмена</button>
           <button type="submit">Удалить все точки</button>
         </form>

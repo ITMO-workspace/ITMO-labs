@@ -1,0 +1,23 @@
+.stats p {
+    font-size: var(--default-font-size);
+}
+
+.stats span {
+    font-weight: bold;
+}
+
+#confirmation {
+    border-radius: var(--default-br);
+}
+
+#conf-form {
+    display: flex;
+    justify-content: space-around;
+}
+
+#conf-form button, #button_clear {
+    border-radius: var(--default-br);
+    font-size: var(--default-font-size);
+    margin: 0;
+    padding: 5px;
+}

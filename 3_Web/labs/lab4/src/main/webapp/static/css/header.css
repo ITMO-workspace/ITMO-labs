@@ -18,14 +18,14 @@ header nav {
     margin-top: 10px;
 }
 
-header nav a {
+nav a {
     color: var(--white-font-color);
     text-decoration: underline;
     margin-top: 5px;
 }
 
-header nav a:focus,
-header nav a:hover {
-    color: var(--grey-font-color);
+nav a:focus,
+nav a:hover {
+    color: var(--light-gray-font-color);
     text-decoration: none;
 }
