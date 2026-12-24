@@ -9,13 +9,15 @@ jump_buf:        .byte  '_______________________________________________________
     .org             0x90
 
 tape:            .word  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-                 .word  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-                 .word  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+tape_r1:         .word  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+tape_r2:         .word  0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 tape_end:        .word  0
 
     .data
     .org             0x700
 out_buf:         .byte  0
+
+    .data
     .org             0xA00
 out_end:         .byte  0
 
@@ -169,16 +171,14 @@ run_exec:
                 i32.load8_u
                 local.tee $cmd
 
+                local.get $cmd
                 i32.const 43
                 i32.eq
                 if
                     local.get $cell
                     i32.const 1
                     i32.add
-                    local.tee $cell
-                    i32.const 0x80000000
-                    i32.eq
-                    br_if 2
+                    local.set $cell
                     br 0
                 end
 
@@ -189,10 +189,7 @@ run_exec:
                     local.get $cell
                     i32.const 1
                     i32.sub
-                    local.tee $cell
-                    i32.const 0x7FFFFFFF
-                    i32.eq
-                    br_if 2
+                    local.set $cell
                     br 0
                 end
 
